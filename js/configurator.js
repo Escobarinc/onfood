@@ -40,10 +40,14 @@ const OPTS = {
     { id: 'vlastni', name: 'Nahrát vlastní logo…', sw: 'repeating-linear-gradient(45deg,#eee 0 4px,#fff 4px 8px)', wide: true },
   ],
   env: [
-    { id: 'studio', name: 'Studio', sw: '#fff3e8', floor: null, photo: ['#fffaf4', '#ffeede'] },
-    { id: 'kancelar', name: 'Kancelář', sw: 'linear-gradient(#eef0f3 60%,#c9a77c 60%)', floor: 'wood', photo: ['#f2f3f5', '#e2e6ea'] },
-    { id: 'hala', name: 'Výrobní hala', sw: 'linear-gradient(#d4d8dc 60%,#9ea3a8 60%)', floor: 'concrete', photo: ['#d9dce0', '#b6bbc1'] },
-    { id: 'recepce', name: 'Recepce', sw: 'linear-gradient(#f4ede4 60%,#e3dbd0 60%)', floor: 'stone', photo: ['#f6efe6', '#e7dccd'] },
+    { id: 'studio', name: 'Studio', sw: '#fff3e8', photo: ['#fffaf4', '#ffeede'] },
+    { id: 'kancelar', name: 'Kancelářská budova', sw: 'url(img/env/kancelar-thumb.jpg) center/cover', img: 'img/env/kancelar.jpg', yb: 0.7, fx: 0.5, hf: 0.4 },
+    { id: 'cowork', name: 'Coworking', sw: 'url(img/env/cowork-thumb.jpg) center/cover', img: 'img/env/cowork.jpg', yb: 0.724, fx: 0.53, hf: 0.36 },
+    { id: 'recepce', name: 'Recepce', sw: 'url(img/env/recepce-thumb.jpg) center/cover', img: 'img/env/recepce.jpg', yb: 0.705, fx: 0.44, hf: 0.39 },
+    { id: 'skola', name: 'Škola', sw: 'url(img/env/skola-thumb.jpg) center/cover', img: 'img/env/skola.jpg', yb: 0.743, fx: 0.51, hf: 0.38 },
+    { id: 'nadrazi', name: 'Nádraží', sw: 'url(img/env/nadrazi-thumb.jpg) center/cover', img: 'img/env/nadrazi.jpg', yb: 0.67, fx: 0.56, hf: 0.35 },
+    { id: 'nemocnice', name: 'Nemocnice', sw: 'url(img/env/nemocnice-thumb.jpg) center/cover', img: 'img/env/nemocnice.jpg', yb: 0.724, fx: 0.55, hf: 0.38 },
+    { id: 'hala', name: 'Výrobní hala', sw: 'url(img/env/hala-thumb.jpg) center/cover', img: 'img/env/hala.jpg', yb: 0.724, fx: 0.53, hf: 0.3 },
   ],
 };
 const S = { dekor: 'dub', led: 'tepla', displej: 'puvodni', logo: 'onfood', logoTop: true, logoSide: false, env: 'studio',
@@ -139,6 +143,7 @@ async function init() {
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
   const camera = new THREE.PerspectiveCamera(30, 1, .05, 60);
   const HOME = { pos: new THREE.Vector3(2.4, 1.5, 6.7), target: new THREE.Vector3(0, .98, 0) };
+  const STUDIO_HOME = { pos: HOME.pos.clone(), target: HOME.target.clone() };
   camera.position.copy(HOME.pos);
   const controls = new OrbitControls(camera, canvas);
   controls.target.copy(HOME.target); controls.enableDamping = true; controls.dampingFactor = .08;
@@ -156,12 +161,6 @@ async function init() {
   const floorMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .85, transparent: true, alphaMap: fade, opacity: 0 });
   const floorDisc = new THREE.Mesh(new THREE.CircleGeometry(4.2, 64), floorMat); floorDisc.rotation.x = -Math.PI / 2; floorDisc.receiveShadow = true; scene.add(floorDisc);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: .16 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .002; shadow.receiveShadow = true; scene.add(shadow);
-  const floorTex = {
-    wood: canvasTex(512, 512, g => { for (let i = 0; i < 8; i++) { g.fillStyle = ['#c49a6c', '#b98d5e', '#cba476', '#b28657'][i % 4]; g.fillRect(0, i * 64, 512, 64); g.fillStyle = 'rgba(80,50,20,.25)'; g.fillRect(0, i * 64, 512, 2); g.fillRect((i * 173) % 512, i * 64, 2, 64); } }),
-    concrete: canvasTex(512, 512, g => { g.fillStyle = '#a9aeb3'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '40,40,40'},${Math.random() * .08})`; g.fillRect(Math.random() * 512, Math.random() * 512, 3, 3); } g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(255, 0, 2, 512); g.fillRect(0, 255, 512, 2); }),
-    stone: canvasTex(512, 512, g => { g.fillStyle = '#e9e2d8'; g.fillRect(0, 0, 512, 512); g.strokeStyle = 'rgba(120,100,80,.18)'; for (let i = 0; i < 18; i++) { g.beginPath(); g.moveTo(Math.random() * 512, 0); g.bezierCurveTo(Math.random() * 512, 170, Math.random() * 512, 340, Math.random() * 512, 512); g.stroke(); } g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(255, 0, 2, 512); g.fillRect(0, 255, 512, 2); }),
-  };
-  Object.values(floorTex).forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); t.flipY = true; });
 
   /* ---------- model ---------- */
   const gltf = await new Promise((res, rej) => new GLTFLoader().load('models/automat.glb', res,
@@ -326,11 +325,47 @@ async function init() {
   };
   const ledColor = new THREE.Color('#ffcf8a');
   apply.led = () => { const o = OPTS.led.find(x => x.id === S.led); if (o.c) ledColor.set(o.c); };
+  // fotografie prostředí: automat stojí na podlaze fotky, zády ke zdi
+  const bgEl = document.createElement('div'); bgEl.className = 'cfg-bg'; view.prepend(bgEl);
+  const IMG_A = 1448 / 1086, bgImgs = {};
+  let photoEnv = null;
+  const tan = Math.tan(THREE.MathUtils.degToRad(17));
+  function fitPhoto() {
+    const o = photoEnv; if (!o) return;
+    const W = view.clientWidth, H = view.clientHeight, A = W / H;
+    const Hi = A > IMG_A ? W / IMG_A : H, Wi = A > IMG_A ? W : H * IMG_A;     // background-size: cover
+    const ybS = ((o.yb - .5) * Hi + H / 2) / H, fxS = ((o.fx - .5) * Wi + W / 2) / W, hfS = o.hf * Hi / H;
+    camera.fov = 34; camera.aspect = A;
+    const L = 1 / (hfS * tan);                                    // vzdálenost, aby měl automat správnou výšku
+    HOME.pos.set(0, 1.25, .34 + L); HOME.target.set(0, 1.25, 0);
+    camera.position.copy(HOME.pos); controls.target.copy(HOME.target); camGoal = null;
+    camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const p = new THREE.Vector3(0, 0, -.31).project(camera);         // zadní spodní hrana = čára zdi
+    const yb0 = (1 - p.y) / 2;
+    camera.setViewOffset(W, H, -(fxS - .5) * W, (yb0 - ybS) * H, W, H);
+  }
   apply.env = () => {
     const o = OPTS.env.find(x => x.id === S.env);
-    ['studio', 'kancelar', 'hala', 'recepce'].forEach(id => view.classList.toggle('env-' + id, id === S.env && id !== 'studio'));
-    floorMat.map = o.floor ? floorTex[o.floor] : null; floorMat.opacity = o.floor ? 1 : 0; floorMat.needsUpdate = true;
+    photoEnv = o.img ? o : null;
+    if (photoEnv) {
+      (bgImgs[o.id] ||= Object.assign(new Image(), { src: o.img }));
+      bgEl.style.backgroundImage = `url(${o.img})`; bgEl.classList.add('on'); view.classList.add('photo');
+      controls.enableZoom = false; controls.minAzimuthAngle = -.22; controls.maxAzimuthAngle = .22;
+      controls.minPolarAngle = Math.PI * .44; controls.maxPolarAngle = Math.PI * .5;
+      S.on.rotate = false; controls.autoRotate = false; syncBar && started2 && syncBar();
+      fitPhoto();
+    } else {
+      bgEl.classList.remove('on'); view.classList.remove('photo');
+      controls.enableZoom = true; controls.minAzimuthAngle = -Infinity; controls.maxAzimuthAngle = Infinity;
+      controls.minPolarAngle = 0; controls.maxPolarAngle = Math.PI * .52;
+      HOME.pos.copy(STUDIO_HOME.pos); HOME.target.copy(STUDIO_HOME.target);
+      camera.fov = 30; camera.clearViewOffset(); camera.updateProjectionMatrix();
+      if (started2) camGoal = { pos: HOME.pos.clone(), target: HOME.target.clone() };
+    }
+    floorDisc.visible = false;
+    shadow.material.opacity = photoEnv ? .34 : .16;
   };
+  let started2 = false;
 
   /* ---------- hotspoty ---------- */
   const HS = [
@@ -378,7 +413,7 @@ async function init() {
     if (disp >= 0) return;
     S.on.doors = false; S.on.explode = false; syncBar();
     disp = 0;
-    camGoal = { pos: V(outC.x + .55, outC.y + .45, 1.75), target: V(outC.x, outC.y + .1, outC.z) };
+    if (!photoEnv) camGoal = { pos: V(outC.x + .55, outC.y + .45, 1.75), target: V(outC.x, outC.y + .1, outC.z) };
   }
 
   /* ---------- ovládací lišta ---------- */
@@ -391,15 +426,16 @@ async function init() {
       S.on[a] = !S.on[a];
       if (a === 'rotate') controls.autoRotate = S.on.rotate;
       if (a === 'night') view.classList.toggle('night', S.on.night);
-      if (a === 'doors' && S.on.doors) camGoal = { pos: V(1.2, 1.3, 4.2), target: V(0, .95, 0) };
-      if (a === 'explode' && S.on.explode) camGoal = { pos: V(3.6, 2.1, 6.4), target: V(0, 1, .2) };
+      if (a === 'rotate' && photoEnv) { S.on.rotate = false; controls.autoRotate = false; }
+      if (a === 'doors' && S.on.doors && !photoEnv) camGoal = { pos: V(1.2, 1.3, 4.2), target: V(0, .95, 0) };
+      if (a === 'explode' && S.on.explode && !photoEnv) camGoal = { pos: V(3.6, 2.1, 6.4), target: V(0, 1, .2) };
       syncBar();
     }
     if (a === 'dispense') dispense();
     if (a === 'photo') photo();
     if (a === 'reset') reset();
   });
-  function reset() { Object.assign(S.on, { doors: false, explode: false, dims: false, rotate: false }); controls.autoRotate = false; camGoal = { ...HOME }; syncBar(); }
+  function reset() { Object.assign(S.on, { doors: false, explode: false, dims: false, rotate: false }); controls.autoRotate = false; camGoal = { pos: HOME.pos.clone(), target: HOME.target.clone() }; syncBar(); }
   canvas.addEventListener('dblclick', reset);
 
   function photo() {
@@ -407,8 +443,12 @@ async function init() {
     const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height;
     const g = c.getContext('2d'), env = OPTS.env.find(x => x.id === S.env);
     const gr = g.createLinearGradient(0, 0, 0, c.height);
-    const cols = S.on.night ? ['#2a2018', '#0d0b0a'] : env.photo; gr.addColorStop(0, cols[0]); gr.addColorStop(1, cols[1]);
-    g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); g.drawImage(canvas, 0, 0);
+    const cols = S.on.night ? ['#2a2018', '#0d0b0a'] : (env.photo || ['#fff', '#fff']); gr.addColorStop(0, cols[0]); gr.addColorStop(1, cols[1]);
+    g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
+    const bi = photoEnv && bgImgs[photoEnv.id];
+    if (bi && bi.complete) { const A = c.width / c.height, sw = A > IMG_A ? bi.naturalWidth : bi.naturalHeight * A, sh = A > IMG_A ? bi.naturalWidth / A : bi.naturalHeight;
+      g.filter = S.on.night ? 'brightness(.32) saturate(.85)' : 'none'; g.drawImage(bi, (bi.naturalWidth - sw) / 2, (bi.naturalHeight - sh) / 2, sw, sh, 0, 0, c.width, c.height); g.filter = 'none'; }
+    g.drawImage(canvas, 0, 0);
     const u = c.width / 1000;
     g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(20 * u, c.height - 74 * u, 230 * u, 54 * u);
     drawLogo(g, 34 * u, c.height - 70 * u, 100 * u, '#f37b20');
@@ -418,10 +458,10 @@ async function init() {
   }
 
   /* ---------- velikost ---------- */
-  function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; if (photoEnv) fitPhoto(); else camera.updateProjectionMatrix(); }
   new ResizeObserver(resize).observe(view); resize();
 
-  apply.dekor(); apply.led(); apply.env(); apply.displej(); syncBar(); markOpts();
+  apply.dekor(); apply.led(); apply.env(); apply.displej(); syncBar(); markOpts(); started2 = true;
   logoReady.then(() => { redraw(tMenu); redraw(tLogo); redraw(tAkce, 0); apply.logo(); });
 
   /* ---------- smyčka ---------- */
@@ -450,10 +490,9 @@ async function init() {
     renderer.toneMappingExposure = 1.05 - night * .45;
     scene.environmentIntensity = 1 - night * .88;
     key.intensity = 1.6 * (1 - night * .95); hemi.intensity = .5 * (1 - night * .9);
-    floorMat.color.setScalar(1 - night * .8);
     const ledK = cur.led * boot;
     glow.forEach(([m, base, type]) => {
-      if (type === 'led') { m.emissive.copy(ledColor); m.emissiveIntensity = base * ledK * (1 + night * .8); }
+      if (type === 'led') { m.emissive.copy(ledColor); m.color.copy(ledColor); m.emissiveIntensity = (S.led === 'tepla' || S.led === 'studena' ? base : Math.min(base, 1.8)) * ledK * (1 + night * .5); }
       else if (type === 'tray') m.emissiveIntensity = base * ledK * (1 + night) * (disp > 0 && disp < 2.2 ? 1.6 + Math.sin(t * 18) * .6 : 1);
       else m.emissiveIntensity = base * boot * (1 + night * .35);
     });
@@ -470,7 +509,7 @@ async function init() {
       product.position.set(outC.x, outC.y + .02 + (1 - e) * .14, outC.z - .2 + e * .2);
       const s = disp > 4.4 ? Math.max(0, 1 - (disp - 4.4) / .6) : 1; product.scale.setScalar(1.15 * s);
       M.touch.map = M.touch.emissiveMap = disp < 4 ? tPaid : orig.touch; if (disp >= 4) M.touch.emissiveMap = orig.touchE; M.touch.needsUpdate = true;
-      if (disp > 5) { disp = -1; product.visible = false; camGoal = { ...HOME }; }
+      if (disp > 5) { disp = -1; product.visible = false; if (!photoEnv) camGoal = { pos: HOME.pos.clone(), target: HOME.target.clone() }; }
     }
 
     // přelet kamery
